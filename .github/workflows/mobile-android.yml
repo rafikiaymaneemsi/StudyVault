@@ -38,7 +38,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: mobile/package-lock.json
 
@@ -70,7 +70,9 @@ jobs:
           echo "OpenCV_DIR=/tmp/opencv/OpenCV-android-sdk/sdk/native/jni" >> $GITHUB_ENV
 
       - name: Expo prebuild (Android)
-        run: npx expo prebuild --platform android --non-interactive
+        run: npx expo prebuild --platform android
+        env:
+          CI: "1"
 
       - name: Configure OpenCV path
         working-directory: mobile/android
@@ -88,4 +90,5 @@ jobs:
           name: studyvault-android-debug-apk
           path: mobile/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
 

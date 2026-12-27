@@ -45,7 +45,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: mobile/package-lock.json
 
@@ -70,7 +70,9 @@ jobs:
           cp -R /tmp/opencv-ios/opencv2.framework modules/document-engine/ios/opencv2.framework
 
       - name: Expo prebuild (iOS)
-        run: npx expo prebuild --platform ios --non-interactive
+        run: npx expo prebuild --platform ios
+        env:
+          CI: "1"
 
       - name: Install CocoaPods
         working-directory: mobile/ios
@@ -126,3 +128,4 @@ jobs:
           fi
           echo "Signed build requires project-specific export options; configure after first successful unsigned build."
           exit 1
+
