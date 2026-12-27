@@ -39,6 +39,6 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "StudyVault scanner app"
+    "description": "StudyVault document scanner"
   }
 }
