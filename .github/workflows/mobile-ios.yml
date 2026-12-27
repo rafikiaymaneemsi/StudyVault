@@ -89,8 +89,12 @@ jobs:
         run: |
           set -euo pipefail
           WORKSPACE=$(find ios -maxdepth 1 -name "*.xcworkspace" | head -n 1)
-          SCHEME=$(xcodebuild -list -workspace "$WORKSPACE" | awk '/Schemes:/{found=1; next} found && NF {gsub(/^ +/,"",$0); if($0 !~ /^(Pods-|boost|React|RN|Expo|Yoga|glog|fmt|DoubleConversion|RCT|FB|DocumentEngine|ReactCodegen)/){print; exit}}')
-          if [ -z "$SCHEME" ]; then SCHEME="StudyVault"; fi
+          APP_NAME=$(node -e "try{const c=require('./app.json'); console.log((c.expo&&c.expo.name)||'StudyVault')}catch(e){console.log('StudyVault')}")
+          SCHEMES=$(xcodebuild -list -workspace "$WORKSPACE" | awk '/Schemes:/{found=1; next} /^$/{found=0} found {gsub(/^ +/,"",$0); print}')
+          SCHEME=$(echo "$SCHEMES" | grep -x "$APP_NAME" | head -n 1 || true)
+          if [ -z "$SCHEME" ]; then SCHEME=$(echo "$SCHEMES" | grep -Ev '^(Pods-|boost|React|RN|Expo|EX|Yoga|glog|fmt|DoubleConversion|RCT|FB|DocumentEngine|ReactCodegen|safeareacontext)' | head -n 1 || true); fi
+          if [ -z "$SCHEME" ]; then SCHEME="$APP_NAME"; fi
+          echo "Schemes found:"; echo "$SCHEMES"
           echo "Using workspace=$WORKSPACE scheme=$SCHEME"
           xcodebuild \
             -workspace "$WORKSPACE" \
