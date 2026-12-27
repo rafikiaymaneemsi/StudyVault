@@ -41,5 +41,6 @@
     },
     "description": "StudyVault document scanner"
   },
-  "description": "__tmp__"
+  "description": "__tmp__",
+  "__bomfix": 1
 }
