@@ -1,4 +1,4 @@
-﻿#include <jni.h>
+#include <jni.h>
 #include <string>
 #include "document_engine.hpp"
 

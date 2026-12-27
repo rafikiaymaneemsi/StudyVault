@@ -1,4 +1,4 @@
-﻿package expo.modules.documentengine
+package expo.modules.documentengine
 
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition

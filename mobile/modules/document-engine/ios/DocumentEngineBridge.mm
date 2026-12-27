@@ -1,4 +1,4 @@
-﻿#import "DocumentEngineBridge.h"
+#import "DocumentEngineBridge.h"
 #include "../cpp/document_engine.hpp"
 
 @implementation DocumentEngineBridge

@@ -1,4 +1,4 @@
-﻿export type Point = { x: number; y: number };
+export type Point = { x: number; y: number };
 export type Corners = { tl: Point; tr: Point; br: Point; bl: Point };
 export type DetectResult = { found: boolean; corners?: Corners; confidence?: number; reason?: string };
 

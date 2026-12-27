@@ -1,4 +1,4 @@
-﻿import ExpoModulesCore
+import ExpoModulesCore
 
 public class DocumentEngineModule: Module {
   public func definition() -> ModuleDefinition {

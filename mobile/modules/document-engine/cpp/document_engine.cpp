@@ -1,4 +1,4 @@
-﻿#include "document_engine.hpp"
+#include "document_engine.hpp"
 #include <algorithm>
 #include <cmath>
 #include <vector>
