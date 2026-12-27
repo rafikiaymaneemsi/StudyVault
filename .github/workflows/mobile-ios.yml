@@ -89,8 +89,8 @@ jobs:
         run: |
           set -euo pipefail
           WORKSPACE=$(find ios -maxdepth 1 -name "*.xcworkspace" | head -n 1)
-          SCHEME=$(xcodebuild -list -workspace "$WORKSPACE" | awk '/Schemes:/{found=1; next} found && NF {gsub(/^ +/,"",$0); if($0 !~ /^(Pods-|boost|React|RN|Expo|Yoga|glog|fmt|DoubleConversion|RCT|FB)/){print; exit}}')
-          if [ -z "$SCHEME" ]; then SCHEME=$(xcodebuild -list -workspace "$WORKSPACE" | awk '/Schemes:/{found=1; next} found && NF {gsub(/^ +/,"",$0); print; exit}'); fi
+          SCHEME=$(xcodebuild -list -workspace "$WORKSPACE" | awk '/Schemes:/{found=1; next} found && NF {gsub(/^ +/,"",$0); if($0 !~ /^(Pods-|boost|React|RN|Expo|Yoga|glog|fmt|DoubleConversion|RCT|FB|DocumentEngine|ReactCodegen)/){print; exit}}')
+          if [ -z "$SCHEME" ]; then SCHEME="StudyVault"; fi
           echo "Using workspace=$WORKSPACE scheme=$SCHEME"
           xcodebuild \
             -workspace "$WORKSPACE" \
