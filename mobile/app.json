@@ -1,44 +1,44 @@
-{
-  "expo": {
-    "name": "StudyVault",
-    "slug": "studyvault",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/brand/studyvault-logo.png",
-    "scheme": "studyvault",
-    "userInterfaceStyle": "automatic",
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.youssef.studyvault"
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#FFFDF9",
-        "foregroundImage": "./assets/brand/studyvault-logo.png"
-      },
-      "package": "com.youssef.studyvault"
-    },
-    "web": {
-      "output": "single",
-      "favicon": "./assets/brand/studyvault-logo.png"
-    },
-    "plugins": [
-      "expo-router",
-      [
-        "expo-splash-screen",
-        {
-          "backgroundColor": "#FFFDF9",
-          "image": "./assets/brand/studyvault-logo.png",
-          "imageWidth": 180
-        }
-      ],
-      "expo-sqlite",
-      "expo-sharing"
-    ],
-    "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
-    },
-    "description": "StudyVault document scanner"
-  }
+﻿{
+    "expo":  {
+                 "name":  "StudyVault",
+                 "slug":  "studyvault",
+                 "version":  "1.0.0",
+                 "orientation":  "portrait",
+                 "icon":  "./assets/brand/studyvault-logo.png",
+                 "scheme":  "studyvault",
+                 "userInterfaceStyle":  "automatic",
+                 "ios":  {
+                             "supportsTablet":  true,
+                             "bundleIdentifier":  "com.youssef.studyvault"
+                         },
+                 "android":  {
+                                 "adaptiveIcon":  {
+                                                      "backgroundColor":  "#FFFDF9",
+                                                      "foregroundImage":  "./assets/brand/studyvault-logo.png"
+                                                  },
+                                 "package":  "com.youssef.studyvault"
+                             },
+                 "web":  {
+                             "output":  "single",
+                             "favicon":  "./assets/brand/studyvault-logo.png"
+                         },
+                 "plugins":  [
+                                 "expo-router",
+                                 [
+                                     "expo-splash-screen",
+                                     {
+                                         "backgroundColor":  "#FFFDF9",
+                                         "image":  "./assets/brand/studyvault-logo.png",
+                                         "imageWidth":  180
+                                     }
+                                 ],
+                                 "expo-sqlite",
+                                 "expo-sharing"
+                             ],
+                 "experiments":  {
+                                     "typedRoutes":  true,
+                                     "reactCompiler":  true
+                                 },
+                 "description":  "StudyVault document scanner"
+             }
 }
