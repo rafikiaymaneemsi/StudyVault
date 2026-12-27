@@ -183,7 +183,11 @@ export default function App() {
       </div>
 
       <div className="searchRow">
-        <input className="search" type="text" placeholder="Rechercher un document..." value={query} onChange={e => setQuery(e.target.value)} />
+        <div className="searchWrap">
+          <span className="searchIcon">⌕</span>
+          <input className="search" type="text" placeholder="Rechercher un document..." value={query} onChange={e => setQuery(e.target.value)} />
+          <span className="filterIcon">☰</span>
+        </div>
       </div>
 
       <div className="heroCard">
@@ -193,7 +197,7 @@ export default function App() {
           <p>Transforme tes TD et TP en PDF en quelques secondes.</p>
           <button className="heroAction" onClick={cameraOn ? stopCamera : startCamera}>{cameraOn ? 'Fermer le scanner →' : 'Ouvrir le scanner →'}</button>
         </div>
-        <div className="heroArt"><div className="heroDoc"><div className="heroCorner tl"></div><div className="heroCorner tr"></div><div className="heroCorner bl"></div><div className="heroCorner br"></div></div></div>
+        <div className="heroArt"><div className="heroDoc"><div className="heroLine l1"></div><div className="heroLine l2"></div><div className="heroLine l3"></div><div className="heroCorner tl"></div><div className="heroCorner tr"></div><div className="heroCorner bl"></div><div className="heroCorner br"></div></div><div className="heroBadge">⌾</div></div>
       </div>
 
       <div className="sectionHead"><h3>Actions rapides</h3></div>
@@ -284,11 +288,11 @@ export default function App() {
       </div>
 
       <div className="bottomNav">
-        <div className="navItem active">Accueil</div>
-        <div className="navItem">Modules</div>
-        <div className="navItem">Recherche</div>
-        <div className="navItem">Favoris</div>
-        <div className="navItem">Paramètres</div>
+        <div className="navItem active"><div className="ico">⌂</div><div>Accueil</div><div className="navDot"></div></div>
+        <div className="navItem"><div className="ico">▣</div><div>Modules</div><div className="navDot"></div></div>
+        <div className="navItem"><div className="ico">⌕</div><div>Recherche</div><div className="navDot"></div></div>
+        <div className="navItem"><div className="ico">☆</div><div>Favoris</div><div className="navDot"></div></div>
+        <div className="navItem"><div className="ico">⚙</div><div>Paramètres</div><div className="navDot"></div></div>
       </div>
     </div>
   )
