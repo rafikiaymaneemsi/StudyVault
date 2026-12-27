@@ -1,0 +1,94 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StudyVault — Visual Preview</title>
+  <style>
+    :root { --bg:#F2F2F0; --ink:#171717; --muted:#666; --gold:#DDAA39; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    p { margin: 0 0 16px; color: var(--muted); }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 18px; align-items:center; }
+    button, a.btn {
+      appearance:none; border:1px solid #ddd; background:#fff; color:#222; padding:10px 14px; border-radius:999px;
+      font-size:14px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    }
+    button.active { border-color: var(--gold); background:#FFF8E8; }
+    button.dark { background:#171717; color:#fff; border-color:#171717; }
+    .layout { display:grid; grid-template-columns: 460px 1fr; gap: 28px; align-items:start; }
+    .phone {
+      width: 430px; height: 932px; background:#111; border-radius: 58px; padding: 12px; position: relative;
+      box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    }
+    .island { position:absolute; top:20px; left:50%; transform:translateX(-50%); width:126px; height:37px; background:#000; border-radius:20px; z-index:5; }
+    .status { position:absolute; top:26px; left:34px; right:34px; display:flex; justify-content:space-between; font-size:15px; font-weight:600; z-index:6; pointer-events:none; }
+    .status .right { font-size:12px; font-weight:500; letter-spacing:.2px; }
+    .screen { width:100%; height:100%; background:#FFFDF9; border-radius:44px; overflow:hidden; position:relative; }
+    iframe { width:100%; height:100%; border:0; background:#FFFDF9; }
+    .home { position:absolute; bottom:16px; left:50%; transform:translateX(-50%); width:140px; height:5px; background:#111; border-radius:3px; z-index:5; opacity:.9; }
+    .panel { background:#fff; border:1px solid #e6e6e3; border-radius:16px; padding:16px; }
+    .panel h2 { margin:0 0 10px; font-size:16px; }
+    .panel ul { margin:0; padding-left:18px; color:#555; line-height:1.6; }
+    .note { margin-top:14px; font-size:12px; color:#666; line-height:1.6; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } .phone { margin: 0 auto; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>StudyVault — Visual Preview (web)</h1>
+    <p>Mockup iPhone pour comparaison visuelle. Les données “Dashboard preview” sont des fixtures de validation uniquement (aucune donnée utilisateur modifiée).</p>
+    <div class="controls">
+      <button id="btn-welcome" class="active" onclick="setScreen('welcome')">Welcome</button>
+      <button id="btn-dashboard" onclick="setScreen('dashboard')">Dashboard (preview data)</button>
+      <button id="btn-dashboard-real" onclick="setScreen('dashboard-real')">Dashboard (données réelles)</button>
+      <a id="open-link" class="btn dark" href="/welcome" target="_blank" rel="noopener">Ouvrir plein écran</a>
+    </div>
+
+    <div class="layout">
+      <div class="phone" id="phone">
+        <div class="island"></div>
+        <div class="status"><span id="status-time">9:41</span><span class="right">•••  LTE  100%</span></div>
+        <div class="screen">
+          <iframe id="appFrame" src="/welcome" title="StudyVault app preview"></iframe>
+        </div>
+        <div class="home"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Checklist comparaison</h2>
+        <ul>
+          <li>Welcome: logo, wordmark, tagline, composition illustration, CTA, mention offline, décor haut/bas.</li>
+          <li>Dashboard: header, salutation, recherche, 4 stats, modules 2 colonnes, récents, FAB, barre nav flottante.</li>
+          <li>Navigation: bouton Commencer → Dashboard, tabs fonctionnelles.</li>
+          <li>Liquid Glass: natif iOS uniquement (fallback web translucide dans cette preview).</li>
+        </ul>
+        <p class="note"><strong>Limite:</strong> cette preview utilise React Native Web. Le rendu typographique et le Liquid Glass natif iOS 26+ doivent être validés sur iPhone (Expo Go / build natif). Le mockup (barre statut/home indicator) est un habillage de présentation uniquement.</p>
+      </div>
+    </div>
+  </div>
+  <script>
+    const routes = {
+      welcome: '/welcome',
+      dashboard: '/(tabs)?preview=1',
+      'dashboard-real': '/(tabs)'
+    };
+    function setScreen(name) {
+      const src = routes[name] || routes.welcome;
+      document.getElementById('appFrame').src = src;
+      document.getElementById('open-link').href = src;
+      for (const id of ['btn-welcome','btn-dashboard','btn-dashboard-real']) {
+        document.getElementById(id).classList.remove('active');
+      }
+      document.getElementById('btn-' + name).classList.add('active');
+      const params = new URLSearchParams(location.search);
+      params.set('screen', name);
+      history.replaceState(null, '', location.pathname + '?' + params.toString());
+    }
+    const initial = new URLSearchParams(location.search).get('screen') || 'welcome';
+    setScreen(routes[initial] ? initial : 'welcome');
+  </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+﻿name: iOS Validation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  validate-ios:
+    name: Build and Test (iOS Simulator)
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show runner and Xcode environment
+        run: |
+          set -euo pipefail
+          sw_vers
+          uname -a
+          xcode-select -p
+          xcodebuild -version
+          xcodebuild -showsdks || true
+
+      - name: List available schemes
+        run: |
+          set -euo pipefail
+          xcodebuild -list -project StudyVault.xcodeproj
+
+      - name: List available iOS simulators
+        run: |
+          set -euo pipefail
+          xcrun simctl list devices available
+
+      - name: Select an available iPhone simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          DEVICE_LINE=$(xcrun simctl list devices available iPhone | grep -E "iPhone" | head -n 1 || true)
+          if [ -z "$DEVICE_LINE" ]; then
+            echo "No available iPhone simulator found" >&2
+            exit 1
+          fi
+          DEVICE_NAME=$(echo "$DEVICE_LINE" | sed -E 's/^[[:space:]]*([^(]+)\(.*/\1/' | sed 's/[[:space:]]*$//')
+          DEVICE_UDID=$(echo "$DEVICE_LINE" | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')
+          echo "Selected simulator: $DEVICE_NAME ($DEVICE_UDID)"
+          echo "name=$DEVICE_NAME" >> "$GITHUB_OUTPUT"
+          echo "udid=$DEVICE_UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Build app (iOS Simulator)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project StudyVault.xcodeproj \
+            -scheme StudyVault \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Build ShareExtension target explicitly
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project StudyVault.xcodeproj \
+            -target ShareExtension \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Run unit tests
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project StudyVault.xcodeproj \
+            -scheme StudyVault \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath DerivedData \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            test
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-validation-results
+          path: |
+            TestResults.xcresult
+            DerivedData/Logs
+          if-no-files-found: warn

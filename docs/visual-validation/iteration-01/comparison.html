@@ -1,0 +1,34 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StudyVault Visual Comparison</title>
+<style>
+  body { margin:0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#f3f3f1; color:#171717; }
+  .wrap { padding:24px; }
+  h1 { margin:0 0 8px; font-size:24px; }
+  p { margin:0 0 20px; color:#666; }
+  .grid { display:grid; grid-template-columns: repeat(3, minmax(280px, 1fr)); gap:20px; align-items:start; }
+  .card { background:#fff; border:1px solid #e5e5e2; border-radius:16px; padding:12px; }
+  .card h2 { margin:0 0 10px; font-size:14px; color:#444; }
+  img { width:100%; height:auto; display:block; border-radius:10px; border:1px solid #eee; background:#fff; }
+  .note { margin-top:18px; font-size:12px; color:#666; line-height:1.6; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>StudyVault — Comparaison visuelle (itération 1)</h1>
+    <p>Référence originale vs rendu web (React Native Web) capturé depuis l'app StudyVault en mockup navigateur.</p>
+    <div class="grid">
+      <div class="card"><h2>Welcome — Référence</h2><img src="../references/welcome-reference.png" alt="Welcome reference"></div>
+      <div class="card"><h2>Welcome — Rendu app (web)</h2><img src="../iteration-01/welcome-screen.png" alt="Welcome app"></div>
+      <div class="card"><h2>Welcome — Mockup preview</h2><img src="../iteration-01/welcome-mockup.png" alt="Welcome mockup"></div>
+      <div class="card"><h2>Dashboard — Référence</h2><img src="../references/dashboard-reference.png" alt="Dashboard reference"></div>
+      <div class="card"><h2>Dashboard — Rendu app (web, fixtures preview)</h2><img src="../iteration-01/dashboard-screen.png" alt="Dashboard app"></div>
+      <div class="card"><h2>Dashboard — Mockup preview</h2><img src="../iteration-01/dashboard-mockup.png" alt="Dashboard mockup"></div>
+    </div>
+    <p class="note">Limites: rendu web (polices/anti-aliasing) différent d'iOS natif. Le Liquid Glass réel iOS 26+ n'est pas vérifiable en web (fallback translucide). Les données dashboard "preview" sont des fixtures de validation web uniquement.</p>
+  </div>
+</body>
+</html>
