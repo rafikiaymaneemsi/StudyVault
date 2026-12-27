@@ -1,4 +1,4 @@
-﻿{
+{
   "platforms": ["apple", "android"],
   "apple": { "modules": ["DocumentEngineModule"] },
   "android": { "modules": ["expo.modules.documentengine.DocumentEngineModule"] }

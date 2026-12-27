@@ -48,12 +48,15 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK
+      - name: Setup Android SDK/NDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''
 
       - name: Install Android NDK/CMake
         run: |
-          sdkmanager --install "ndk;27.1.12297006" "cmake;3.22.1" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+          yes | sdkmanager --licenses || true
 
       - name: Install dependencies
         run: npm ci
@@ -90,5 +93,6 @@ jobs:
           name: studyvault-android-debug-apk
           path: mobile/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
 
 
