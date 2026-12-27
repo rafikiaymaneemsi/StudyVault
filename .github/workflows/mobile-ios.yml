@@ -1,0 +1,128 @@
+﻿name: Mobile iOS Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: "Build signed IPA (requires Apple secrets)"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-ios.yml"
+  pull_request:
+    branches: ["main", "master"]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-ios.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Expo iOS (native)
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      OPENCV_VERSION: "4.12.0"
+      OPENCV_IOS_SHA256: "86b42c9f141cd9169b91be2fc380b0e556a88a95c98ccc8e7aef8349ab74cf70"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer || sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Download OpenCV iOS framework (official)
+        run: |
+          set -euo pipefail
+          curl -L -o /tmp/opencv-ios-framework.zip "https://github.com/opencv/opencv/releases/download/${OPENCV_VERSION}/opencv-${OPENCV_VERSION}-ios-framework.zip"
+          echo "${OPENCV_IOS_SHA256}  /tmp/opencv-ios-framework.zip" | shasum -a 256 -c -
+          unzip -q /tmp/opencv-ios-framework.zip -d /tmp/opencv-ios
+          rm -rf modules/document-engine/ios/opencv2.framework
+          cp -R /tmp/opencv-ios/opencv2.framework modules/document-engine/ios/opencv2.framework
+
+      - name: Expo prebuild (iOS)
+        run: npx expo prebuild --platform ios --non-interactive
+
+      - name: Install CocoaPods
+        working-directory: mobile/ios
+        run: pod install --repo-update
+
+      - name: Build iOS simulator app (no signing)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.signed != 'true' }}
+        run: |
+          set -euo pipefail
+          WORKSPACE=$(find ios -maxdepth 1 -name "*.xcworkspace" | head -n 1)
+          SCHEME=$(xcodebuild -list -workspace "$WORKSPACE" | awk '/Schemes:/{found=1; next} found && NF {gsub(/^ +/,"",$0); print; exit}')
+          echo "Using workspace=$WORKSPACE scheme=$SCHEME"
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package simulator app
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.signed != 'true' }}
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find build/DerivedData/Build/Products -name "*.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then echo "No .app found"; exit 1; fi
+          ditto -ck --sequesterRsrc --keepParent "$APP_PATH" build/StudyVault-ios-simulator.app.zip
+
+      - name: Upload iOS simulator artifact
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.signed != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: studyvault-ios-simulator
+          path: mobile/build/StudyVault-ios-simulator.app.zip
+          if-no-files-found: error
+
+      # Signed IPA path: only manual dispatch + explicit signed=true. Requires Apple secrets (not committed).
+      - name: Build signed IPA
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.signed == 'true' && github.event.pull_request.head.repo.fork == false }}
+        env:
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${APPLE_CERT_P12_BASE64:-}" ] || [ -z "${APPLE_PROVISIONING_PROFILE_BASE64:-}" ]; then
+            echo "Missing Apple signing secrets. Configure APPLE_CERT_P12_BASE64, APPLE_CERT_PASSWORD, APPLE_PROVISIONING_PROFILE_BASE64, APPLE_TEAM_ID." >&2
+            exit 1
+          fi
+          echo "Signed build requires project-specific export options; configure after first successful unsigned build."
+          exit 1

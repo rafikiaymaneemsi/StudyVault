@@ -1,0 +1,91 @@
+﻿name: Mobile Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-android.yml"
+  pull_request:
+    branches: ["main", "master"]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-android.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Expo Android (native)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      OPENCV_VERSION: "4.12.0"
+      OPENCV_ANDROID_SHA256: "fd7f2332331b4eb8b67e55137281cfb16823c9399d90deb9cfa3476783b99e35"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK/CMake
+        run: |
+          sdkmanager --install "ndk;27.1.12297006" "cmake;3.22.1" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Download OpenCV Android SDK (official)
+        run: |
+          set -euo pipefail
+          curl -L -o /tmp/opencv-android-sdk.zip "https://github.com/opencv/opencv/releases/download/${OPENCV_VERSION}/opencv-${OPENCV_VERSION}-android-sdk.zip"
+          echo "${OPENCV_ANDROID_SHA256}  /tmp/opencv-android-sdk.zip" | sha256sum -c -
+          unzip -q /tmp/opencv-android-sdk.zip -d /tmp/opencv
+          echo "OpenCV_DIR=/tmp/opencv/OpenCV-android-sdk/sdk/native/jni" >> $GITHUB_ENV
+
+      - name: Expo prebuild (Android)
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Configure OpenCV path
+        working-directory: mobile/android
+        run: echo "OpenCV_DIR=${OpenCV_DIR}" >> gradle.properties
+
+      - name: Build debug APK
+        working-directory: mobile/android
+        env:
+          OpenCV_DIR: ${{ env.OpenCV_DIR }}
+        run: ./gradlew :app:assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: studyvault-android-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+

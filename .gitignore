@@ -75,3 +75,9 @@ yarn-error.log*
 .env
 .env.*
 !.env.example
+
+# Native OpenCV SDKs
+mobile/modules/document-engine/ios/opencv2.framework/
+mobile/modules/document-engine/ios/opencv-ios.zip
+mobile/modules/document-engine/ios/_opencv_extract/
+

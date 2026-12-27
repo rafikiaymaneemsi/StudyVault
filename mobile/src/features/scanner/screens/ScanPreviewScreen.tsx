@@ -4,10 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImageManipulator from 'expo-image-manipulator';
+import { Paths, File as FSFile } from 'expo-file-system';
 import { colors } from '@/design-system/colors';
 import { useScanSession } from '../hooks/useScanSessionStore';
 import { scanSessionStore } from '../services/scanSessionStore';
 import { ImageProcessingService } from '../services/ImageProcessingService';
+import { DocumentEngineService } from '../services/DocumentEngineService';
 
 export default function ScanPreviewScreen() {
   const { pages } = useScanSession();
@@ -36,6 +38,29 @@ export default function ScanPreviewScreen() {
       scanSessionStore.replacePage(id, { uri });
     } catch (e: any) {
       Alert.alert('Action impossible', e?.message ?? 'Erreur pendant la transformation.');
+    } finally { setBusyId(null); }
+  };
+
+  const detectAndCorrect = async (id: string) => {
+    const page = scanSessionStore.pages.find((p) => p.id === id);
+    if (!page || busyId) return;
+    if (!DocumentEngineService.isAvailable()) {
+      Alert.alert('Moteur natif indisponible', 'La détection automatique OpenCV nécessite un development build natif. Utilise le recadrage manuel.');
+      return;
+    }
+    setBusyId(id);
+    try {
+      const detected = await DocumentEngineService.detectDocument(page.uri);
+      if (!detected.found || !detected.corners) {
+        Alert.alert('Aucun document détecté', detected.reason ?? 'Aucun quadrilatère fiable trouvé. Utilise le recadrage manuel.');
+        return;
+      }
+      const out = new FSFile(Paths.cache, `scan_corrected_${Date.now()}.jpg`).uri;
+      const result = await DocumentEngineService.correctPerspective(page.uri, detected.corners, out);
+      scanSessionStore.replacePage(page.id, { uri: result.uri });
+      Alert.alert('Document corrigé', `Perspective corrigée (confiance ${Math.round((detected.confidence ?? 0) * 100)}%).`);
+    } catch (e:any) {
+      Alert.alert('Correction impossible', e?.message ?? 'Erreur moteur natif.');
     } finally { setBusyId(null); }
   };
 
@@ -83,6 +108,7 @@ export default function ScanPreviewScreen() {
               <Pressable style={styles.actionBtn} onPress={() => flip(p.id, true)} disabled={busyId === p.id}><Ionicons name="swap-horizontal" size={18} color={colors.primary} /><Text style={styles.actionText}>Miroir H</Text></Pressable>
               <Pressable style={styles.actionBtn} onPress={() => flip(p.id, false)} disabled={busyId === p.id}><Ionicons name="swap-vertical" size={18} color={colors.primary} /><Text style={styles.actionText}>Miroir V</Text></Pressable>
               <Pressable style={styles.actionBtn} onPress={() => { setCropPageId(p.id); setMargins({ top: '5', bottom: '5', left: '5', right: '5' }); }}><Ionicons name="crop-outline" size={18} color={colors.primary} /><Text style={styles.actionText}>Recadrer</Text></Pressable>
+              <Pressable style={styles.actionBtn} onPress={() => detectAndCorrect(p.id)} disabled={busyId === p.id}><Ionicons name="scan-outline" size={18} color={colors.primary} /><Text style={styles.actionText}>Auto-detect</Text></Pressable>
               <Pressable style={styles.actionBtn} onPress={() => scanSessionStore.resetPage(p.id)}><Ionicons name="arrow-undo-outline" size={18} color={colors.primary} /><Text style={styles.actionText}>Réinitialiser</Text></Pressable>
               <Pressable style={styles.actionBtn} onPress={() => scanSessionStore.removePage(p.id)}><Ionicons name="trash-outline" size={18} color="#D9534F" /><Text style={[styles.actionText, { color: '#D9534F' }]}>Supprimer</Text></Pressable>
             </View>
@@ -142,3 +168,5 @@ const styles = StyleSheet.create({
   input: { flex: 1, minHeight: 42, borderRadius: 10, backgroundColor: '#F4F3F1', paddingHorizontal: 12, color: colors.primary },
   modalActions: { flexDirection: 'row', gap: 10, marginTop: 6 },
 });
+
+
