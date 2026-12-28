@@ -106,6 +106,21 @@ jobs:
         env:
           CI: "1"
 
+      - name: Strip BOM from generated JSON files
+        run: |
+          python3 - <<'PY'
+          import os
+          for root,_,files in os.walk('.'):
+            if 'node_modules' in root.split(os.sep): continue
+            for f in files:
+              if not f.endswith('.json'): continue
+              p=os.path.join(root,f)
+              b=open(p,'rb').read()
+              if b.startswith(b'\xef\xbb\xbf'):
+                open(p,'wb').write(b[3:])
+                print('stripped BOM:',p)
+          PY
+
       - name: Configure OpenCV path
         working-directory: mobile/android
         run: echo "OpenCV_DIR=${OpenCV_DIR}" >> gradle.properties
@@ -122,6 +137,7 @@ jobs:
           name: studyvault-android-debug-apk
           path: mobile/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
 
 
 
