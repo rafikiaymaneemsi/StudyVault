@@ -1,0 +1,4 @@
+mobile/app.json -text
+mobile/package.json -text
+mobile/eas.json -text
+

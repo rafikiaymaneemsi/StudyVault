@@ -52,5 +52,5 @@
     "typecheck": "tsc --noEmit"
   },
   "private": true,
-  "description": "StudyVault mobile app"
+  "description": "StudyVault mobile app (Expo)"
 }
