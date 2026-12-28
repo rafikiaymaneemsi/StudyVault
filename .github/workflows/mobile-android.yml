@@ -61,20 +61,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Debug BOM in JSON files
-        run: |
-          python3 - <<'PY'
-          import os
-          for root,_,files in os.walk('.'):
-            if 'node_modules' in root.split(os.sep): continue
-            for f in files:
-              if not f.endswith('.json'): continue
-              p=os.path.join(root,f)
-              b=open(p,'rb').read(3)
-              if b[:3]==b'\xef\xbb\xbf':
-                print('BOM:',p)
-          PY
-
       - name: Strip BOM from JSON files
         run: |
           python3 - <<'PY'
@@ -125,9 +111,21 @@ jobs:
         working-directory: mobile/android
         run: echo "OpenCV_DIR=${OpenCV_DIR}" >> gradle.properties
 
-      - name: Patch autolinking BOM bug
+      - name: Patch autolinking watchedDirectories parser
         run: |
-          node -e "const fs=require('fs'); const p='node_modules/expo-modules-autolinking/build/commands/mirrorKotlinInlineModulesCommand.js'; let s=fs.readFileSync(p,'utf8'); s=s.replace(\"const watchedDirectories = JSON.parse(watchedDirectoriesSerialized);\", \"const watchedDirectories = JSON.parse(String(watchedDirectoriesSerialized||'[]').replace(/^\uFEFF/,''));\"); fs.writeFileSync(p,s); console.log('patched');"
+          python3 - <<'PY'
+          p='node_modules/expo-modules-autolinking/build/commands/mirrorKotlinInlineModulesCommand.js'
+          s=open(p,'r',encoding='utf-8',errors='ignore').read()
+          old="const watchedDirectories = JSON.parse(watchedDirectoriesSerialized);"
+          new="""let _wd = String(watchedDirectoriesSerialized ?? '[]').replace(/^\ufeff/, '').trim();
+          console.log('WATCHED_DIRS_RAW_LEN=' + _wd.length);
+          console.log('WATCHED_DIRS_RAW_HEAD=' + _wd.slice(0,120));
+          const watchedDirectories = _wd ? JSON.parse(_wd) : [];"""
+          if old not in s:
+              print('PATCH_NOT_FOUND'); raise SystemExit(1)
+          open(p,'w',encoding='utf-8').write(s.replace(old,new))
+          print('patched')
+          PY
 
       - name: Build debug APK
         working-directory: mobile/android
@@ -141,10 +139,3 @@ jobs:
           name: studyvault-android-debug-apk
           path: mobile/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
-
-
-
-
-
-
