@@ -1,4 +1,4 @@
-﻿name: Mobile Android Build
+name: Mobile Android Build
 
 on:
   workflow_dispatch:
@@ -118,6 +118,8 @@ jobs:
           s=open(p,'r',encoding='utf-8',errors='ignore').read()
           old="const watchedDirectories = JSON.parse(watchedDirectoriesSerialized);"
           new="""let _wd = String(watchedDirectoriesSerialized ?? '[]').replace(/^\ufeff/, '').trim();
+          const _m = _wd.match(/^(\[[\s\S]*?\])/);
+          if (_m) _wd = _m[1];
           console.log('WATCHED_DIRS_RAW_LEN=' + _wd.length);
           console.log('WATCHED_DIRS_RAW_HEAD=' + _wd.slice(0,120));
           const watchedDirectories = _wd ? JSON.parse(_wd) : [];"""
