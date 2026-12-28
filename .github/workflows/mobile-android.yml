@@ -125,11 +125,15 @@ jobs:
         working-directory: mobile/android
         run: echo "OpenCV_DIR=${OpenCV_DIR}" >> gradle.properties
 
+      - name: Debug autolinking command
+        run: |
+          node -e "const fs=require('fs'); const p='node_modules/expo-modules-autolinking/build/commands/mirrorKotlinInlineModulesCommand.js'; let s=fs.readFileSync(p,'utf8'); s=s.replace(\"const watchedDirectories = JSON.parse(watchedDirectoriesSerialized);\", \"console.log('WATCHED_DIRS_RAW_START'); console.log(watchedDirectoriesSerialized); console.log('WATCHED_DIRS_RAW_END'); const watchedDirectories = JSON.parse(watchedDirectoriesSerialized);\"); fs.writeFileSync(p,s); console.log('patched');"
+
       - name: Build debug APK
         working-directory: mobile/android
         env:
           OpenCV_DIR: ${{ env.OpenCV_DIR }}
-        run: ./gradlew :app:assembleDebug
+        run: ./gradlew :app:assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
