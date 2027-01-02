@@ -51,8 +51,28 @@ jobs:
 
       - name: Select Xcode
         run: |
-          sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer || sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          set -euo pipefail
+          XCODE_PATH=$(python3 - <<'PY'
+          import glob, plistlib, re, sys
+          choices = []
+          for app in glob.glob('/Applications/Xcode*.app'):
+              try:
+                  with open(app + '/Contents/Info.plist', 'rb') as f:
+                      version = plistlib.load(f)['CFBundleShortVersionString']
+                  numbers = tuple(int(x) for x in re.findall(r'\d+', version)[:3])
+                  if numbers >= (26, 0):
+                      choices.append((numbers, app))
+              except Exception:
+                  pass
+          if not choices:
+              sys.exit('Xcode 26+ (Swift 6.2+) is required by the resolved Swift package.')
+          print(max(choices)[1])
+          PY
+          )
+          sudo xcode-select -s "$XCODE_PATH/Contents/Developer"
           xcodebuild -version
+          swift --version
+          swift --version | grep -Eq 'Swift version 6\.[2-9]|Swift version [7-9]\.'
 
       - name: Install dependencies
         run: npm ci
